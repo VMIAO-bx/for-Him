@@ -3,311 +3,61 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>给【他的名字】的小站</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        html,
-        body {
-            height: 100%;
-        }
-
-        body {
-            font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-            background: linear-gradient(160deg, #fff1f5 0%, #ffe0e9 45%, #ffd0dd 100%);
-            color: #6b3a4a;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        /* 泡泡层 */
-        #bubbles {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 1;
-            overflow: hidden;
-        }
-
-        .bubble {
-            position: absolute;
-            bottom: -80px;
-            border-radius: 50%;
-            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.9), rgba(255, 170, 200, 0.35) 60%, rgba(255, 140, 180, 0.15));
-            box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.6);
-            animation: rise linear infinite;
-            opacity: 0;
-        }
-
-        @keyframes rise {
-            0% {
-                transform: translateY(0) translateX(0) scale(0.6);
-                opacity: 0;
-            }
-
-            10% {
-                opacity: 0.9;
-            }
-
-            50% {
-                transform: translateY(-55vh) translateX(12px) scale(1);
-            }
-
-            100% {
-                transform: translateY(-115vh) translateX(-10px) scale(1.15);
-                opacity: 0;
-            }
-        }
-
-        /* 舞台 */
-        .stage {
-            position: relative;
-            z-index: 2;
-            width: 100%;
-            max-width: 440px;
-            padding: 0 28px;
-            text-align: center;
-        }
-
-        .scene {
-            position: absolute;
-            left: 50%;
-            top: 50%;
-            transform: translate(-50%, -50%);
-            width: 100%;
-            opacity: 0;
-            visibility: hidden;
-            transition: opacity .7s ease, transform .7s ease;
-            pointer-events: none;
-        }
-
-        .scene.active {
-            opacity: 1;
-            visibility: visible;
-            pointer-events: auto;
-            transform: translate(-50%, -50%) translateY(0);
-        }
-
-        .scene.enter {
-            transform: translate(-50%, -50%) translateY(18px);
-        }
-
-        .title {
-            font-size: 24px;
-            font-weight: 700;
-            letter-spacing: 1px;
-            color: #d94f78;
-            text-shadow: 0 2px 12px rgba(255, 140, 180, 0.35);
-        }
-
-        .title small {
-            display: block;
-            font-size: 15px;
-            font-weight: 400;
-            color: #b07a8a;
-            margin-top: 10px;
-            letter-spacing: 2px;
-        }
-
-        .hello {
-            font-size: 28px;
-            font-weight: 700;
-            color: #d94f78;
-            margin-bottom: 14px;
-        }
-
-        .line {
-            font-size: 16px;
-            line-height: 1.9;
-            color: #8a5566;
-        }
-
-        .btn {
-            display: inline-block;
-            margin-top: 26px;
-            padding: 14px 34px;
-            background: linear-gradient(135deg, #ff8fb1, #e85d8a);
-            border: none;
-            border-radius: 999px;
-            color: #fff;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            box-shadow: 0 8px 24px rgba(232, 93, 138, 0.35);
-            transition: transform .15s ease, box-shadow .15s ease;
-        }
-
-        .btn:active {
-            transform: scale(0.96);
-            box-shadow: 0 4px 14px rgba(232, 93, 138, 0.3);
-        }
-
-        .hint {
-            margin-top: 14px;
-            font-size: 12px;
-            color: #c39aa8;
-            letter-spacing: 1px;
-        }
-
-        /* 出场动画：逐字/逐行淡显 */
-        .fade-up {
-            opacity: 0;
-            transform: translateY(14px);
-            animation: fadeUp .8s ease forwards;
-        }
-
-        @keyframes fadeUp {
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .delay-1 {
-            animation-delay: .15s;
-        }
-
-        .delay-2 {
-            animation-delay: .45s;
-        }
-
-        .delay-3 {
-            animation-delay: .75s;
-        }
-
-        .delay-4 {
-            animation-delay: 1.05s;
-        }
-
-        /* 结尾小徽章 */
-        .badge {
-            display: inline-block;
-            margin-top: 22px;
-            padding: 10px 22px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.7);
-            border: 1px solid rgba(232, 93, 138, 0.25);
-            font-size: 13px;
-            color: #c2507a;
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>I Like You · 跨年烟花</title>
+    <link rel="stylesheet" href="./style.css">
 </head>
 
 <body>
+    <canvas id="sky"></canvas>
+    <audio id="bgm" src="./2027.MP3" loop preload="auto" playsinline></audio>
 
-    <div id="bubbles"></div>
+    <div id="charge"><i></i></div>
 
-    <div class="stage">
-
-        <!-- 第一幕：标题 -->
-        <div class="scene active" id="scene1">
-            <div class="title fade-up">给曾诗藻的小站</div>
-            <div class="title small fade-up delay-2">只为你一个人开</div>
-            <button class="btn fade-up delay-3" onclick="go(2)">点我</button>
-            <div class="hint fade-up delay-4">按一下，往下走</div>
-        </div>
-
-        <!-- 第二幕：你好 -->
-        <div class="scene" id="scene2">
-            <div class="hello fade-up">你好呀，曾诗藻</div>
-            <div class="line fade-up delay-2">听说你今天上班不太顺</div>
-            <div class="line fade-up delay-3">外卖点不到，但这个链接还是能点开的~</div>
-            <button class="btn fade-up delay-4" onclick="go(3)">再按一下</button>
-        </div>
-
-        <!-- 第三幕：逐句点击 -->
-        <div class="scene" id="scene3">
-            <div class="hello fade-up" id="hello3">说几句正经的</div>
-            <div class="line fade-up" id="line3"></div>
-            <button class="btn fade-up" id="nextBtn">下一句</button>
-            <div class="hint" id="progress"></div>
-        </div>
-
-        <!-- 第四幕：收尾 -->
-        <div class="scene" id="scene4">
-            <div class="hello fade-up">好啦</div>
-            <div class="line fade-up delay-1">有事随时找我，我基本都在。</div>
-            <div class="badge fade-up delay-2">made by your girlfriend</div>
-        </div>
-
+    <div id="topbar">
+        <div id="toMidnight">距 2027 <span id="miniClock">--:--:--</span></div>
+        <button id="musicBtn" type="button" aria-label="音乐开关">♪</button>
     </div>
 
-    <script>
-        // —— 泡泡生成 ——
-        const bubbleLayer = document.getElementById('bubbles');
-        function createBubble() {
-            const b = document.createElement('div');
-            b.className = 'bubble';
-            const size = 14 + Math.random() * 46;
-            b.style.width = size + 'px';
-            b.style.height = size + 'px';
-            b.style.left = Math.random() * 100 + '%';
-            b.style.animationDuration = (7 + Math.random() * 8) + 's';
-            b.style.animationDelay = (Math.random() * 5) + 's';
-            bubbleLayer.appendChild(b);
-            setTimeout(() => b.remove(), 16000);
-        }
-        for (let i = 0; i < 18; i++) createBubble();
-        setInterval(createBubble, 900);
+    <section class="panel" id="intro">
+        <div class="card">
+            <div class="eyebrow">New Year Eve</div>
+            <h1>I Like You</h1>
+            <p class="lead">今晚见不到面<br>那就一起看一场烟花</p>
+            <button class="btn" id="startBtn" type="button">开始</button>
+            <p class="hint">点开始后会播放音乐 · 建议把音量打开</p>
+        </div>
+    </section>
 
-        // —— 场景切换 ——
-          let current = 1;
-            function go(n) {
-                const oldEl = document.getElementById('scene' + current);
-                const newEl = document.getElementById('scene' + n);
-                if (!newEl || n === current) return;
-                oldEl.classList.remove('active');
-                newEl.classList.add('active');
-                newEl.querySelectorAll('.fade-up').forEach(el => {
-                    el.style.animation = 'none';
-                    void el.offsetWidth;
-                    el.style.animation = '';
-                });
-                if (n === 3) { lineIdx = 0; showLine(); }
-                current = n;
-            }
+    <section class="panel hidden" id="wait">
+        <div class="card">
+            <div class="eyebrow">一起等到零点</div>
+            <h2>2027 快到了</h2>
+            <div class="clock" id="waitClock">00:00:00</div>
+            <div class="clock-label">距离跨年</div>
+            <p class="lead">你可以先放一会儿烟花<br>零点我会再为你倒数一次</p>
+            <div class="actions">
+                <button class="btn" id="playNowBtn" type="button">先放烟花</button>
+                <button class="btn ghost" id="stayWaitBtn" type="button">等到零点</button>
+            </div>
+        </div>
+    </section>
 
-          // —— 第三幕逐句文案（6 句以上，随便增删）——
-            const lines = [
-                "今天辛苦啦，要早点休息哦",
-                "不开心的事，想说就说，不想说也没关系哒",
-                "工作只是工作，不要让工作影响到你",
-                "天很冷，要照顾好自己。",
-                "坚持上班的你很酷！",
-                "好好吃饭，我监督你哈哈哈",
-                "忙完这阵子，我们找个时间见一面呀",
-                "我很想你~"
-            ];
-            let lineIdx = 0;
+    <div id="countOverlay"><div id="countNum">10</div></div>
 
-            function showLine() {
-                const el = document.getElementById('line3');
-                el.textContent = lines[lineIdx];
-                el.style.animation = 'none';
-                void el.offsetWidth;
-                el.style.animation = '';
-                document.getElementById('progress').textContent = `${lineIdx + 1} / ${lines.length}`;
-                const btn = document.getElementById('nextBtn');
-                btn.textContent = (lineIdx === lines.length - 1) ? '最后一下' : '下一句';
-            }
+    <div id="hud">
+        <button class="btn" id="finaleBtn" type="button">放一场属于我们的</button>
+        <div class="hint">点天空放烟花 · 长按会升得更高</div>
+    </div>
 
-            document.getElementById('nextBtn').addEventListener('click', () => {
-                if (lineIdx < lines.length - 1) {
-                    lineIdx++;
-                    showLine();
-                } else {
-                    go(4);
-                }
-            });
-    </script>
+    <div id="finaleCopy">
+        <p>2027 快乐<br>见不到面的这一晚，烟花替我去你那边</p>
+        <div class="badge">made by your girlfriend</div>
+        <button class="btn ghost" id="keepPlayBtn" type="button">继续放烟花</button>
+    </div>
+
+    <script src="./app.js"></script>
 </body>
 
 </html>
